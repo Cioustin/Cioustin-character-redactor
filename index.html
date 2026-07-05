@@ -848,6 +848,7 @@
 
     <!-- Панель управления (вверху справа) -->
     <div class="header-controls">
+        <button id="langToggle" class="theme-toggle-btn" onclick="toggleLang()">[ LANG: RU ]</button>
         <button id="themeToggle" class="theme-toggle-btn" onclick="nextTheme()">[ ПАЛИТРА: МУЛЬТИ ]</button>
         <button id="binaryToggle" class="binary-toggle-btn">[ MATRIX: ON ]</button>
     </div>
@@ -908,33 +909,150 @@
 
         let characters = [];
         let activeCharId = null;
+        let currentLang = 'ru';
+
+        // --- СЛОВАРЬ ДЛЯ ЛОКАЛИЗАЦИИ (I18N) ---
+        const i18n = {
+            ru: {
+                themePrefix: "ПАЛИТРА",
+                addTab: "+ ПЕРС",
+                selectType: "ВЫБЕРИТЕ ТИП СУБЪЕКТА",
+                asimBtn: "🧬 Асим (Персонаж)",
+                tdBtn: "🏰 Товер Дефенс (Башня)",
+                cancel: "Отмена",
+                namePlaceholderAsim: "ИМЯ СУБЪЕКТА",
+                namePlaceholderTd: "НАЗВАНИЕ БАШНИ",
+                aboutAsim: "О субъекте:",
+                aboutTd: "Описание башни:",
+                aboutPlaceholderAsim: "Ввод дополнительных данных...",
+                aboutPlaceholderTd: "Напишите краткую роль или историю башни...",
+                appearance: "Внешний вид:",
+                appearancePlaceholderAsim: "Сигнатура внешности...",
+                appearancePlaceholderTd: "Опишите форму, пушку башни на 0 уровне...",
+                uploadPortrait: "ЗАГРУЗИТЬ ПОРТРЕТ",
+                anyPhoto: "[ ЛЮБЫЕ ФОТО ]",
+                noPhoto: "НЕТ ФОТО",
+                zoomBtn: "🔍 Приблизить",
+                upgradesTitle: "Уровни Прокачки Башни:",
+                abilitiesTitle: "Способности / Аномалии:",
+                camo: "👁️ CAMO",
+                fly: "🪶 FLY",
+                upgradeNamePlaceholder: "Название улучшения",
+                costPlaceholder: "Цена",
+                damage: "Урон",
+                cooldown: "Кулдаун (с)",
+                range: "Радиус",
+                rateExport: "Скорострельность",
+                sec: "с.",
+                costExport: "Стоимость",
+                upgradeDescPlaceholder: "Краткое описание эффекта улучшения...",
+                addLvlAbility: "+ Способность",
+                addUpgradeLevel: "+ Добавить уровень прокачки",
+                addAbility: "+ Добавить способность",
+                savePng: "💾 СОХРАНИТЬ АНКЕТУ (СКАЧАТЬ PNG)",
+                sheetTitleTd: "TOWER DEFENSE UNIT SHEET",
+                sheetTitleAsim: "CHARACTER DOSSIER",
+                camoExport: "НЕВИДИМЫЕ",
+                flyExport: "ЛЕТАЮЩИЕ",
+                active: "[АКТИВНО]",
+                inactive: "[НЕТ]",
+                exporting: "ГЕНЕРАЦИЯ...",
+                defaultTowerName: "НОВАЯ_БАШНЯ",
+                defaultAsimName: "НОВЫЙ_СУБЪЕКТ",
+                defaultUpgName: "Установка башни",
+                defaultUpgDesc: "Установка основы оборонительного сооружения.",
+                defaultAbilityName: "СПОСОБНОСТЬ",
+                defaultAbilityDesc: "Описание отсутствует.",
+                defaultIgorName: "Игорёшка",
+                defaultIgorAbout: "Шашлычный герой",
+                defaultIgorApp: "Носит каноничную белую кепку. В совершенстве владеет техникой одновременного удержания двух шампуров с сочным мясом.",
+                defaultIgorAbName: "Двойной Шампур",
+                defaultIgorAbDesc: "Наносит сокрушительный удар по голоду. Радиус поражения — весь пикник."
+            },
+            en: {
+                themePrefix: "THEME",
+                addTab: "+ CHAR",
+                selectType: "SELECT SUBJECT TYPE",
+                asimBtn: "🧬 Asim (Character)",
+                tdBtn: "🏰 Tower Defense (Tower)",
+                cancel: "Cancel",
+                namePlaceholderAsim: "SUBJECT NAME",
+                namePlaceholderTd: "TOWER NAME",
+                aboutAsim: "About subject:",
+                aboutTd: "Tower description:",
+                aboutPlaceholderAsim: "Input additional data...",
+                aboutPlaceholderTd: "Write a brief role or history of the tower...",
+                appearance: "Appearance:",
+                appearancePlaceholderAsim: "Appearance signature...",
+                appearancePlaceholderTd: "Describe the shape, cannon of the level 0 tower...",
+                uploadPortrait: "UPLOAD PORTRAIT",
+                anyPhoto: "[ ANY PHOTO ]",
+                noPhoto: "NO PHOTO",
+                zoomBtn: "🔍 Zoom In",
+                upgradesTitle: "Tower Upgrade Levels:",
+                abilitiesTitle: "Abilities / Anomalies:",
+                camo: "👁️ CAMO",
+                fly: "🪶 FLY",
+                upgradeNamePlaceholder: "Upgrade name",
+                costPlaceholder: "Cost",
+                damage: "Damage",
+                cooldown: "Cooldown (s)",
+                range: "Range",
+                rateExport: "Rate",
+                sec: "s.",
+                costExport: "Cost",
+                upgradeDescPlaceholder: "Brief description of the upgrade effect...",
+                addLvlAbility: "+ Ability",
+                addUpgradeLevel: "+ Add upgrade level",
+                addAbility: "+ Add ability",
+                savePng: "💾 SAVE SHEET (DOWNLOAD PNG)",
+                sheetTitleTd: "TOWER DEFENSE UNIT SHEET",
+                sheetTitleAsim: "CHARACTER DOSSIER",
+                camoExport: "CAMO",
+                flyExport: "FLYING",
+                active: "[ACTIVE]",
+                inactive: "[NO]",
+                exporting: "GENERATING...",
+                defaultTowerName: "NEW_TOWER",
+                defaultAsimName: "NEW_SUBJECT",
+                defaultUpgName: "Tower installation",
+                defaultUpgDesc: "Installation of the base defensive structure.",
+                defaultAbilityName: "ABILITY",
+                defaultAbilityDesc: "No description available.",
+                defaultIgorName: "Igoryushka",
+                defaultIgorAbout: "BBQ Hero",
+                defaultIgorApp: "Wears the canonical white cap. Perfectly masters the technique of holding two skewers with juicy meat simultaneously.",
+                defaultIgorAbName: "Double Skewer",
+                defaultIgorAbDesc: "Deals a devastating blow to hunger. The radius of destruction is the entire picnic."
+            }
+        };
 
         // --- КОНФИГУРАЦИЯ ЦВЕТОВЫХ ПАЛИТР ---
         const themeKeys = ['multi', 'white', 'purple', 'pink', 'green', 'red'];
         const themes = {
             multi: {
                 primary: '#00ff66', secondary: '#ff3344', tertiary: '#00a2ff',
-                shadow1: '#ff003c', shadow2: '#00f0ff', name: 'МУЛЬТИ'
+                shadow1: '#ff003c', shadow2: '#00f0ff', names: { ru: 'МУЛЬТИ', en: 'MULTI' }
             },
             white: {
                 primary: '#ffffff', secondary: '#cccccc', tertiary: '#888888',
-                shadow1: '#555555', shadow2: '#aaaaaa', name: 'БЕЛЫЙ'
+                shadow1: '#555555', shadow2: '#aaaaaa', names: { ru: 'БЕЛЫЙ', en: 'WHITE' }
             },
             purple: {
                 primary: '#b026ff', secondary: '#9400d3', tertiary: '#da70d6',
-                shadow1: '#4b0082', shadow2: '#ba55d3', name: 'ФИОЛЕТОВЫЙ'
+                shadow1: '#4b0082', shadow2: '#ba55d3', names: { ru: 'ФИОЛЕТОВЫЙ', en: 'PURPLE' }
             },
             pink: {
                 primary: '#ff007f', secondary: '#ff1493', tertiary: '#ff69b4',
-                shadow1: '#c71585', shadow2: '#ffb6c1', name: 'РОЗОВЫЙ'
+                shadow1: '#c71585', shadow2: '#ffb6c1', names: { ru: 'РОЗОВЫЙ', en: 'PINK' }
             },
             green: {
                 primary: '#00ff66', secondary: '#00aa00', tertiary: '#32cd32',
-                shadow1: '#004d00', shadow2: '#8fbc8f', name: 'ЗЕЛЕНЫЙ'
+                shadow1: '#004d00', shadow2: '#8fbc8f', names: { ru: 'ЗЕЛЕНЫЙ', en: 'GREEN' }
             },
             red: {
                 primary: '#ff3344', secondary: '#ff0000', tertiary: '#cd5c5c',
-                shadow1: '#8b0000', shadow2: '#fa8072', name: 'КРАСНЫЙ'
+                shadow1: '#8b0000', shadow2: '#fa8072', names: { ru: 'КРАСНЫЙ', en: 'RED' }
             }
         };
 
@@ -948,7 +1066,7 @@
             root.style.setProperty('--shadow-1', theme.shadow1);
             root.style.setProperty('--shadow-2', theme.shadow2);
             
-            document.getElementById('themeToggle').innerText = `[ ПАЛИТРА: ${theme.name} ]`;
+            document.getElementById('themeToggle').innerText = `[ ${i18n[currentLang].themePrefix}: ${theme.names[currentLang]} ]`;
             localStorage.setItem('selected_theme', themeKey);
         }
 
@@ -959,6 +1077,30 @@
             applyTheme(themeKeys[nextIdx]);
         }
 
+        // --- СМЕНА ЯЗЫКА ---
+        function toggleLang() {
+            currentLang = currentLang === 'ru' ? 'en' : 'ru';
+            localStorage.setItem('selected_lang', currentLang);
+            updateLangUI();
+            renderTabs();
+            renderEditors();
+        }
+
+        function updateLangUI() {
+            document.getElementById('langToggle').innerText = `[ LANG: ${currentLang.toUpperCase()} ]`;
+            document.getElementById('tabsBar').querySelector('.add-tab-btn').innerText = i18n[currentLang].addTab;
+            
+            const activeThemeKey = localStorage.getItem('selected_theme') || 'multi';
+            const theme = themes[activeThemeKey];
+            document.getElementById('themeToggle').innerText = `[ ${i18n[currentLang].themePrefix}: ${theme.names[currentLang]} ]`;
+            
+            // Локализация модалки выбора
+            const modal = document.getElementById('typeModal');
+            modal.querySelector('.type-modal-title').innerText = i18n[currentLang].selectType;
+            modal.querySelectorAll('.type-btn')[0].innerText = i18n[currentLang].asimBtn;
+            modal.querySelectorAll('.type-btn')[1].innerText = i18n[currentLang].tdBtn;
+            modal.querySelector('.type-btn-close').innerText = i18n[currentLang].cancel;
+        }
 
         // --- ЛОГИКА ДВОИЧНОЙ МАТРИЦЫ ---
         const canvas = document.getElementById('binaryCanvas');
@@ -1038,8 +1180,7 @@
             localStorage.setItem('binary_matrix_active', binaryActive);
         };
 
-
-        // --- ЛОГИКА ЗУМА (ПРИБЛИЖЕНИЯ) ФОТО ---
+        // --- ЛОГИКА ЗУМА ФОТО ---
         function zoomImage(imgSrc) {
             if (!imgSrc) return;
             const modal = document.getElementById('zoomModal');
@@ -1052,8 +1193,7 @@
             document.getElementById('zoomModal').style.display = 'none';
         }
 
-
-        // --- ОТКРЫТИЕ/ЗАКРЫТИЕ МОДАЛКИ ВЫБОРА ТИПА ---
+        // --- МОДАЛКА ВЫБОРА ТИПА ---
         function openTypeModal() {
             document.getElementById('typeModal').style.display = 'flex';
         }
@@ -1062,7 +1202,6 @@
             document.getElementById('typeModal').style.display = 'none';
         }
 
-
         // --- ЛОГИКА ЭКСПОРТА АНКЕТЫ В PNG ---
         async function exportCharacterSheet(charId) {
             const char = characters.find(c => c.id === charId);
@@ -1070,7 +1209,7 @@
 
             const btn = document.getElementById(`export-btn-${charId}`);
             const originalText = btn.innerText;
-            btn.innerText = "ГЕНЕРАЦИЯ...";
+            btn.innerText = i18n[currentLang].exporting;
             btn.disabled = true;
 
             try {
@@ -1101,7 +1240,7 @@
                 header.style.marginBottom = '10px';
                 header.innerHTML = `
                     <div style="font-family: 'Press Start 2P', monospace; font-size: 8px; color: var(--secondary); margin-bottom: 8px;">
-                        ${char.type === 'td' ? 'TOWER DEFENSE UNIT SHEET' : 'CHARACTER DOSSIER'}
+                        ${char.type === 'td' ? i18n[currentLang].sheetTitleTd : i18n[currentLang].sheetTitleAsim}
                     </div>
                     <div style="font-family: 'Press Start 2P', monospace; font-size: 24px; color: #ffffff; text-transform: uppercase;">
                         ${char.name || 'UNKNOWN SUBJECT'}
@@ -1116,7 +1255,7 @@
                     aboutBox.style.padding = '16px';
                     aboutBox.innerHTML = `
                         <div style="font-family: 'Press Start 2P', monospace; font-size: 11px; color: var(--secondary); margin-bottom: 8px; text-transform: uppercase;">
-                            ${char.type === 'td' ? 'Описание башни:' : 'О субъекте:'}
+                            ${char.type === 'td' ? i18n[currentLang].aboutTd : i18n[currentLang].aboutAsim}
                         </div>
                         <div style="font-family: 'Share Tech Mono', monospace; font-size: 18px; color: var(--primary); white-space: pre-wrap; line-height: 1.4;">${char.about}</div>
                     `;
@@ -1134,7 +1273,7 @@
                 appTitle.style.color = "var(--tertiary)";
                 appTitle.style.marginBottom = "12px";
                 appTitle.style.textTransform = "uppercase";
-                appTitle.innerText = "Внешний вид:";
+                appTitle.innerText = i18n[currentLang].appearance;
                 appBox.appendChild(appTitle);
 
                 const grid = document.createElement('div');
@@ -1148,7 +1287,7 @@
                 desc.style.color = 'var(--primary)';
                 desc.style.whiteSpace = 'pre-wrap';
                 desc.style.lineHeight = '1.4';
-                desc.innerText = char.appearanceDesc || "Описание отсутствует.";
+                desc.innerText = char.appearanceDesc || "No description.";
                 grid.appendChild(desc);
 
                 const imgContainer = document.createElement('div');
@@ -1172,7 +1311,7 @@
                     imgContainer.innerHTML = `
                         <div style="text-align: center; color: #444; font-family: 'Press Start 2P', monospace; font-size: 8px;">
                             ${document.getElementById('defaultSmileLarge').innerHTML}
-                            <div style="margin-top: 10px;">НЕТ ФОТО</div>
+                            <div style="margin-top: 10px;">${i18n[currentLang].noPhoto}</div>
                         </div>
                     `;
                 }
@@ -1191,7 +1330,7 @@
                     abTitle.style.borderBottom = "3px double #444444";
                     abTitle.style.paddingBottom = "8px";
                     abTitle.style.textTransform = "uppercase";
-                    abTitle.innerText = "ПРОКАЧКА И ХАРАКТЕРИСТИКИ:";
+                    abTitle.innerText = i18n[currentLang].upgradesTitle.toUpperCase();
                     abSection.appendChild(abTitle);
 
                     char.upgrades.forEach(upg => {
@@ -1234,21 +1373,21 @@
                         nameLine.style.fontFamily = "'Press Start 2P', monospace";
                         nameLine.style.fontSize = "12px";
                         nameLine.style.color = "#ffffff";
-                        nameLine.innerText = `${upg.name || 'БЕЗ НАЗВАНИЯ'} — Стоимость: ${upg.cost}$`;
+                        nameLine.innerText = `${upg.name || i18n[currentLang].defaultTowerName} — ${i18n[currentLang].costExport}: ${upg.cost}$`;
                         infoDiv.appendChild(nameLine);
 
                         const statsLine = document.createElement('div');
                         statsLine.style.fontFamily = "'Share Tech Mono', monospace";
                         statsLine.style.fontSize = "16px";
                         statsLine.style.color = "#888888";
-                        statsLine.innerHTML = `Урон: <span style="color:var(--primary);">${upg.damage}</span> | Скорострельность: <span style="color:var(--primary);">${upg.rate} c.</span> | Радиус: <span style="color:var(--primary);">${upg.range}</span>`;
+                        statsLine.innerHTML = `${i18n[currentLang].damage}: <span style="color:var(--primary);">${upg.damage}</span> | ${i18n[currentLang].rateExport}: <span style="color:var(--primary);">${upg.rate} ${i18n[currentLang].sec}</span> | ${i18n[currentLang].range}: <span style="color:var(--primary);">${upg.range}</span>`;
                         infoDiv.appendChild(statsLine);
 
                         const descLine = document.createElement('div');
                         descLine.style.fontFamily = "'Share Tech Mono', monospace";
                         descLine.style.fontSize = "15px";
                         descLine.style.color = "var(--primary)";
-                        descLine.innerText = upg.desc || "Эффект модификации отсутствует.";
+                        descLine.innerText = upg.desc || "";
                         infoDiv.appendChild(descLine);
 
                         const detectLine = document.createElement('div');
@@ -1256,8 +1395,8 @@
                         detectLine.style.fontSize = "8px";
                         detectLine.style.marginTop = "4px";
                         detectLine.innerHTML = `
-                            👁️ НЕВИДИМЫЕ: ${upg.seeCamo ? '<span style="color:var(--primary);">[АКТИВНО]</span>' : '<span style="color:var(--secondary);">[НЕТ]</span>'} | 
-                            🪶 ЛЕТАЮЩИЕ: ${upg.seeFlying ? '<span style="color:var(--primary);">[АКТИВНО]</span>' : '<span style="color:var(--secondary);">[НЕТ]</span>'}
+                            👁️ ${i18n[currentLang].camoExport}: ${upg.seeCamo ? `<span style="color:var(--primary);">${i18n[currentLang].active}</span>` : `<span style="color:var(--secondary);">${i18n[currentLang].inactive}</span>`} | 
+                            🪶 ${i18n[currentLang].flyExport}: ${upg.seeFlying ? `<span style="color:var(--primary);">${i18n[currentLang].active}</span>` : `<span style="color:var(--secondary);">${i18n[currentLang].inactive}</span>`}
                         `;
                         infoDiv.appendChild(detectLine);
                         mainInfoRow.appendChild(infoDiv);
@@ -1331,13 +1470,13 @@
                                 exportAbName.style.fontFamily = "'Press Start 2P', monospace";
                                 exportAbName.style.fontSize = "10px";
                                 exportAbName.style.color = "#ffffff";
-                                exportAbName.innerText = ab.name || "СПОСОБНОСТЬ";
+                                exportAbName.innerText = ab.name || i18n[currentLang].defaultAbilityName;
 
                                 const exportAbDesc = document.createElement('div');
                                 exportAbDesc.style.fontFamily = "'Share Tech Mono', monospace";
                                 exportAbDesc.style.fontSize = "14px";
                                 exportAbDesc.style.color = "var(--primary)";
-                                exportAbDesc.innerText = ab.desc || "Описание отсутствует.";
+                                exportAbDesc.innerText = ab.desc || i18n[currentLang].defaultAbilityDesc;
 
                                 exportAbInfo.appendChild(exportAbName);
                                 exportAbInfo.appendChild(exportAbDesc);
@@ -1363,7 +1502,7 @@
                         abTitle.style.borderBottom = "3px double #444444";
                         abTitle.style.paddingBottom = "8px";
                         abTitle.style.textTransform = "uppercase";
-                        abTitle.innerText = "Способности / Аномалии:";
+                        abTitle.innerText = i18n[currentLang].abilitiesTitle;
                         abSection.appendChild(abTitle);
 
                         char.abilities.forEach(ab => {
@@ -1411,13 +1550,13 @@
                             abName.style.fontFamily = "'Press Start 2P', monospace";
                             abName.style.fontSize = "11px";
                             abName.style.color = "#ffffff";
-                            abName.innerText = ab.name || "БЕЗ НАЗВАНИЯ";
+                            abName.innerText = ab.name || i18n[currentLang].defaultAbilityName;
                             
                             const abDesc = document.createElement('div');
                             abDesc.style.fontFamily = "'Share Tech Mono', monospace";
                             abDesc.style.fontSize = "15px";
                             abDesc.style.color = "var(--primary)";
-                            abDesc.innerText = ab.desc || "Описание отсутствует.";
+                            abDesc.innerText = ab.desc || i18n[currentLang].defaultAbilityDesc;
 
                             abInfo.appendChild(abName);
                             abInfo.appendChild(abDesc);
@@ -1470,9 +1609,11 @@
             }
         }
 
-
         // --- ЛОГИКА РЕДАКТОРА ---
         function loadData() {
+            currentLang = localStorage.getItem('selected_lang') || 'ru';
+            updateLangUI();
+
             const savedTheme = localStorage.getItem('selected_theme') || 'multi';
             applyTheme(savedTheme);
 
@@ -1503,18 +1644,19 @@
         }
 
         function createIgorCharacter() {
+            const lang = currentLang;
             const igor = {
                 id: Date.now(),
                 type: 'asim',
-                name: "Игорёшка",
-                about: "Шашлычный герой",
-                appearanceDesc: "Носит каноничную белую кепку. В совершенстве владеет техникой одновременного удержания двух шампуров с сочным мясом.",
+                name: i18n[lang].defaultIgorName,
+                about: i18n[lang].defaultIgorAbout,
+                appearanceDesc: i18n[lang].defaultIgorApp,
                 appearanceImg: IGOR_PHOTO_BASE64,
                 abilities: [
                     {
                         id: Date.now() + 1,
-                        name: "Двойной Шампур",
-                        desc: "Наносит сокрушительный удар по голоду. Радиус поражения — весь пикник.",
+                        name: i18n[lang].defaultIgorAbName,
+                        desc: i18n[lang].defaultIgorAbDesc,
                         img: ""
                     }
                 ]
@@ -1526,10 +1668,11 @@
 
         function addNewCharacter(type) {
             closeTypeModal();
+            const lang = currentLang;
             const newChar = {
                 id: Date.now(),
                 type: type,
-                name: type === 'td' ? "НОВАЯ_БАШНЯ" : "НОВЫЙ_СУБЪЕКТ",
+                name: type === 'td' ? i18n[lang].defaultTowerName : i18n[lang].defaultAsimName,
                 about: "",
                 appearanceDesc: "",
                 appearanceImg: "",
@@ -1538,12 +1681,12 @@
                     {
                         id: Date.now() + 1,
                         level: 0,
-                        name: "Установка башни", // Имя изменено с "Базовая стрельба" на "Установка башни"
+                        name: i18n[lang].defaultUpgName, // Локализованная "Установка башни"
                         cost: 0,
                         damage: 10,
                         rate: 1.0,
                         range: 6,
-                        desc: "Установка основы оборонительного сооружения.",
+                        desc: i18n[lang].defaultUpgDesc,
                         seeCamo: false,
                         seeFlying: false,
                         abilities: []
@@ -1560,10 +1703,10 @@
         function deleteCharacter(id, event) {
             event.stopPropagation();
             if (characters.length <= 1) {
-                alert("Нельзя уничтожить последнего субъекта.");
+                alert(currentLang === 'ru' ? "Нельзя уничтожить последнего субъекта." : "Cannot delete the last subject.");
                 return;
             }
-            if (confirm("Вы уверены, что хотите стереть этого субъекта?")) {
+            if (confirm(currentLang === 'ru' ? "Вы уверены, что хотите стереть этого субъекта?" : "Are you sure you want to delete this subject?")) {
                 characters = characters.filter(c => c.id !== id);
                 if (activeCharId === id) {
                     activeCharId = characters[0].id;
@@ -1619,15 +1762,15 @@
             const titleContainer = document.createElement('div');
             titleContainer.className = 'char-title-container';
             titleContainer.innerHTML = `
-                <input type="text" class="char-title-input" placeholder="${isTD ? 'НАЗВАНИЕ БАШНИ' : 'ИМЯ СУБЪЕКТА'}" value="${activeChar.name}" oninput="updateField(${activeChar.id}, 'name', this.value)">
+                <input type="text" class="char-title-input" placeholder="${isTD ? i18n[currentLang].namePlaceholderTd : i18n[currentLang].namePlaceholderAsim}" value="${activeChar.name}" oninput="updateField(${activeChar.id}, 'name', this.value)">
             `;
             editor.appendChild(titleContainer);
 
             const aboutBox = document.createElement('div');
             aboutBox.className = 'section-box red-zone';
             aboutBox.innerHTML = `
-                <div class="section-title">${isTD ? 'Описание башни:' : 'О субъекте:'}</div>
-                <textarea placeholder="${isTD ? 'Напишите краткую роль или историю башни...' : 'Ввод дополнительных данных...'}" oninput="updateField(${activeChar.id}, 'about', this.value)">${activeChar.about}</textarea>
+                <div class="section-title">${isTD ? i18n[currentLang].aboutTd : i18n[currentLang].aboutAsim}</div>
+                <textarea placeholder="${isTD ? i18n[currentLang].aboutPlaceholderTd : i18n[currentLang].aboutPlaceholderAsim}" oninput="updateField(${activeChar.id}, 'about', this.value)">${activeChar.about}</textarea>
             `;
             editor.appendChild(aboutBox);
 
@@ -1636,7 +1779,7 @@
             
             const appTitle = document.createElement('div');
             appTitle.className = 'section-title';
-            appTitle.innerText = "Внешний вид:";
+            appTitle.innerText = i18n[currentLang].appearance;
             appearanceBox.appendChild(appTitle);
 
             const grid = document.createElement('div');
@@ -1644,7 +1787,7 @@
 
             const descTextarea = document.createElement('textarea');
             descTextarea.className = 'appearance-desc';
-            descTextarea.placeholder = isTD ? 'Опишите форму, пушку башни на 0 уровне...' : 'Сигнатура внешности...';
+            descTextarea.placeholder = isTD ? i18n[currentLang].appearancePlaceholderTd : i18n[currentLang].appearancePlaceholderAsim;
             descTextarea.value = activeChar.appearanceDesc;
             descTextarea.oninput = (e) => updateField(activeChar.id, 'appearanceDesc', e.target.value);
             grid.appendChild(descTextarea);
@@ -1669,15 +1812,15 @@
                 uploader.innerHTML = `
                     <div class="uploader-placeholder-large">
                         ${document.getElementById('defaultSmileLarge').innerHTML}
-                        <span>ЗАГРУЗИТЬ ПОРТРЕТ</span>
-                        <span style="font-size: 6px; color: #444;">[ ЛЮБЫЕ ФОТО ]</span>
+                        <span>${i18n[currentLang].uploadPortrait}</span>
+                        <span style="font-size: 6px; color: #444;">${i18n[currentLang].anyPhoto}</span>
                     </div>
                 `;
             }
 
             const zoomButton = document.createElement('button');
             zoomButton.className = 'zoom-btn';
-            zoomButton.innerText = '🔍 Приблизить';
+            zoomButton.innerText = i18n[currentLang].zoomBtn;
             zoomButton.disabled = !activeChar.appearanceImg;
             zoomButton.onclick = () => zoomImage(activeChar.appearanceImg);
             
@@ -1691,7 +1834,7 @@
             if (isTD) {
                 const abTitle = document.createElement('div');
                 abTitle.className = 'abilities-title';
-                abTitle.innerText = "Уровни Прокачки Башни:";
+                abTitle.innerText = i18n[currentLang].upgradesTitle;
                 editor.appendChild(abTitle);
 
                 const upgList = document.createElement('div');
@@ -1718,7 +1861,7 @@
 
                     const toggleCamo = document.createElement('div');
                     toggleCamo.className = `detection-toggle ${upg.seeCamo ? 'active' : ''}`;
-                    toggleCamo.innerHTML = `<span class="checkbox-ui">${upg.seeCamo ? '[✓]' : '[✗]'}</span>👁️ CAMO`;
+                    toggleCamo.innerHTML = `<span class="checkbox-ui">${upg.seeCamo ? '[✓]' : '[✗]'}</span>${i18n[currentLang].camo}`;
                     toggleCamo.onclick = () => {
                         upg.seeCamo = !upg.seeCamo;
                         saveData();
@@ -1727,7 +1870,7 @@
 
                     const toggleFlying = document.createElement('div');
                     toggleFlying.className = `detection-toggle ${upg.seeFlying ? 'active' : ''}`;
-                    toggleFlying.innerHTML = `<span class="checkbox-ui">${upg.seeFlying ? '[✓]' : '[✗]'}</span>🪶 FLY`;
+                    toggleFlying.innerHTML = `<span class="checkbox-ui">${upg.seeFlying ? '[✓]' : '[✗]'}</span>${i18n[currentLang].fly}`;
                     toggleFlying.onclick = () => {
                         upg.seeFlying = !upg.seeFlying;
                         saveData();
@@ -1747,7 +1890,7 @@
                     const nameInput = document.createElement('input');
                     nameInput.type = 'text';
                     nameInput.className = 'ability-name-input';
-                    nameInput.placeholder = 'Название улучшения';
+                    nameInput.placeholder = i18n[currentLang].upgradeNamePlaceholder;
                     nameInput.value = upg.name;
                     nameInput.oninput = (e) => { upg.name = e.target.value; saveData(); };
 
@@ -1755,8 +1898,7 @@
                     costWrap.className = 'td-cost-input-wrapper';
                     const costInput = document.createElement('input');
                     costInput.type = 'number';
-                    costInput.placeholder = 'Цена';
-                    // УБРАНО ограничение стоимости 0 уровня: поле больше не блокируется.
+                    costInput.placeholder = i18n[currentLang].costPlaceholder;
                     costInput.value = upg.cost;
                     costInput.oninput = (e) => { upg.cost = parseInt(e.target.value) || 0; saveData(); };
                     costWrap.appendChild(costInput);
@@ -1771,21 +1913,21 @@
                     const statDmg = document.createElement('div');
                     statDmg.className = 'td-stat-box';
                     statDmg.innerHTML = `
-                        <span class="td-stat-label">Урон</span>
+                        <span class="td-stat-label">${i18n[currentLang].damage}</span>
                         <input type="number" class="td-stat-input" value="${upg.damage}" oninput="updateTDStat(${activeChar.id}, ${upg.id}, 'damage', this.value)">
                     `;
 
                     const statRate = document.createElement('div');
                     statRate.className = 'td-stat-box';
                     statRate.innerHTML = `
-                        <span class="td-stat-label">Кулдаун (с)</span>
+                        <span class="td-stat-label">${i18n[currentLang].cooldown}</span>
                         <input type="number" step="0.05" class="td-stat-input" value="${upg.rate}" oninput="updateTDStat(${activeChar.id}, ${upg.id}, 'rate', this.value)">
                     `;
 
                     const statRange = document.createElement('div');
                     statRange.className = 'td-stat-box';
                     statRange.innerHTML = `
-                        <span class="td-stat-label">Радиус</span>
+                        <span class="td-stat-label">${i18n[currentLang].range}</span>
                         <input type="number" class="td-stat-input" value="${upg.range}" oninput="updateTDStat(${activeChar.id}, ${upg.id}, 'range', this.value)">
                     `;
 
@@ -1796,7 +1938,7 @@
 
                     const descInput = document.createElement('textarea');
                     descInput.className = 'ability-desc-input';
-                    descInput.placeholder = 'Краткое описание эффекта улучшения...';
+                    descInput.placeholder = i18n[currentLang].upgradeDescPlaceholder;
                     descInput.value = upg.desc;
                     descInput.oninput = (e) => { upg.desc = e.target.value; saveData(); };
                     inputsDiv.appendChild(descInput);
@@ -1816,7 +1958,7 @@
 
                     const addLvlAbBtn = document.createElement('button');
                     addLvlAbBtn.className = 'add-lvl-ability-btn';
-                    addLvlAbBtn.innerText = '+ Способность';
+                    addLvlAbBtn.innerText = i18n[currentLang].addLvlAbility;
                     addLvlAbBtn.onclick = () => addTDLevelAbility(activeChar.id, upg.id);
 
                     dpsCol.appendChild(dpsLabel);
@@ -1897,7 +2039,7 @@
                             abNameInput.type = 'text';
                             abNameInput.style.height = '28px';
                             abNameInput.style.fontSize = '12px';
-                            abNameInput.placeholder = 'Название способности...';
+                            abNameInput.placeholder = i18n[currentLang].upgradeNamePlaceholder + '...';
                             abNameInput.value = ab.name;
                             abNameInput.oninput = (e) => updateTDLevelAbilityField(activeChar.id, upg.id, ab.id, 'name', e.target.value);
 
@@ -1905,7 +2047,7 @@
                             abDescInput.className = 'ability-desc-input';
                             abDescInput.style.minHeight = '36px';
                             abDescInput.style.fontSize = '11px';
-                            abDescInput.placeholder = 'Описание действия способности...';
+                            abDescInput.placeholder = i18n[currentLang].upgradeDescPlaceholder;
                             abDescInput.value = ab.desc;
                             abDescInput.oninput = (e) => updateTDLevelAbilityField(activeChar.id, upg.id, ab.id, 'desc', e.target.value);
 
@@ -1937,7 +2079,7 @@
                 addUpgContainer.className = 'add-ability-container';
                 addUpgContainer.innerHTML = `
                     <button class="add-ability-btn" onclick="addTDLevel(${activeChar.id})">
-                        <span class="plus-icon">+</span> Добавить уровень прокачки
+                        <span class="plus-icon">+</span> ${i18n[currentLang].addUpgradeLevel}
                     </button>
                 `;
                 editor.appendChild(addUpgContainer);
@@ -1945,7 +2087,7 @@
             } else {
                 const abTitle = document.createElement('div');
                 abTitle.className = 'abilities-title';
-                abTitle.innerText = "Способности / Аномалии:";
+                abTitle.innerText = i18n[currentLang].abilitiesTitle;
                 editor.appendChild(abTitle);
 
                 const abList = document.createElement('div');
@@ -1993,13 +2135,13 @@
                     const nameInput = document.createElement('input');
                     nameInput.type = 'text';
                     nameInput.className = 'ability-name-input';
-                    nameInput.placeholder = 'Сила / Название';
+                    nameInput.placeholder = i18n[currentLang].upgradeNamePlaceholder;
                     nameInput.value = ab.name;
                     nameInput.oninput = (e) => updateAbilityField(activeChar.id, ab.id, 'name', e.target.value);
 
                     const descInput = document.createElement('textarea');
                     descInput.className = 'ability-desc-input';
-                    descInput.placeholder = 'Характеристики способности...';
+                    descInput.placeholder = i18n[currentLang].upgradeDescPlaceholder;
                     descInput.value = ab.desc;
                     descInput.oninput = (e) => updateAbilityField(activeChar.id, ab.id, 'desc', e.target.value);
 
@@ -2024,7 +2166,7 @@
                 addAbContainer.className = 'add-ability-container';
                 addAbContainer.innerHTML = `
                     <button class="add-ability-btn" onclick="addAbility(${activeChar.id})">
-                        <span class="plus-icon">+</span> Добавить способность
+                        <span class="plus-icon">+</span> ${i18n[currentLang].addAbility}
                     </button>
                 `;
                 editor.appendChild(addAbContainer);
@@ -2034,7 +2176,7 @@
             actionsRow.className = 'actions-row';
             actionsRow.innerHTML = `
                 <button id="export-btn-${activeChar.id}" class="export-card-btn" onclick="exportCharacterSheet(${activeChar.id})">
-                    💾 СОХРАНИТЬ АНКЕТУ (СКАЧАТЬ PNG)
+                    ${i18n[currentLang].savePng}
                 </button>
             `;
             editor.appendChild(actionsRow);
@@ -2060,7 +2202,7 @@
                 char.upgrades.push({
                     id: Date.now(),
                     level: nextLevel,
-                    name: `Прокачка ${nextLevel} ур.`,
+                    name: currentLang === 'ru' ? `Прокачка ${nextLevel} ур.` : `Upgrade Level ${nextLevel}`,
                     cost: 100 * nextLevel,
                     damage: 10 + (5 * nextLevel),
                     rate: 1.0,
